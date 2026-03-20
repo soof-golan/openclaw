@@ -23,7 +23,11 @@ export type ResolvedWhatsAppAccount = {
   isLegacyAuthDir: boolean;
   selfChatMode?: boolean;
   allowFrom?: string[];
+  readFrom?: string[];
+  writeTo?: string[];
   groupAllowFrom?: string[];
+  groupReadFrom?: string[];
+  groupWriteTo?: string[];
   groupPolicy?: GroupPolicy;
   dmPolicy?: DmPolicy;
   textChunkLimit?: number;
@@ -142,7 +146,11 @@ export function resolveWhatsAppAccount(params: {
     selfChatMode: accountCfg?.selfChatMode ?? rootCfg?.selfChatMode,
     dmPolicy: accountCfg?.dmPolicy ?? rootCfg?.dmPolicy,
     allowFrom: accountCfg?.allowFrom ?? rootCfg?.allowFrom,
+    readFrom: accountCfg?.readFrom ?? rootCfg?.readFrom,
+    writeTo: accountCfg?.writeTo ?? rootCfg?.writeTo,
     groupAllowFrom: accountCfg?.groupAllowFrom ?? rootCfg?.groupAllowFrom,
+    groupReadFrom: accountCfg?.groupReadFrom ?? rootCfg?.groupReadFrom,
+    groupWriteTo: accountCfg?.groupWriteTo ?? rootCfg?.groupWriteTo,
     groupPolicy: accountCfg?.groupPolicy ?? rootCfg?.groupPolicy,
     textChunkLimit: accountCfg?.textChunkLimit ?? rootCfg?.textChunkLimit,
     chunkMode: accountCfg?.chunkMode ?? rootCfg?.chunkMode,

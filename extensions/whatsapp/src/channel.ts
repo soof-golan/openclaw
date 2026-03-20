@@ -1,4 +1,5 @@
 import { buildDmGroupAccountAllowlistAdapter } from "openclaw/plugin-sdk/allowlist-config-edit";
+import { loadConfig } from "openclaw/plugin-sdk/config-runtime";
 // WhatsApp-specific imports from local extension code (moved from src/web/ and src/channels/plugins/)
 import { resolveWhatsAppAccount, type ResolvedWhatsAppAccount } from "./accounts.js";
 import type { WebChannelStatus } from "./auto-reply/types.js";
@@ -161,8 +162,14 @@ export const whatsappPlugin: ChannelPlugin<ResolvedWhatsAppAccount> = {
       sendPollWhatsApp: async (...args) =>
         await getWhatsAppRuntime().channel.whatsapp.sendPollWhatsApp(...args),
       shouldLogVerbose: () => getWhatsAppRuntime().logging.shouldLogVerbose(),
-      resolveTarget: ({ to, allowFrom, mode }) =>
-        resolveWhatsAppOutboundTarget({ to, allowFrom, mode }),
+      resolveTarget: ({ to, allowFrom, mode, accountId }) => {
+        // When writeTo is configured, use it instead of allowFrom for outbound authorization.
+        // This enables separate read/write permissions (e.g., read all DMs but only send to self-chat).
+        const cfg = loadConfig();
+        const account = resolveWhatsAppAccount({ cfg, accountId });
+        const effectiveWriteAllowFrom = account.writeTo ?? allowFrom;
+        return resolveWhatsAppOutboundTarget({ to, allowFrom: effectiveWriteAllowFrom, mode });
+      },
     }),
     normalizePayload: ({ payload }) => ({
       ...payload,

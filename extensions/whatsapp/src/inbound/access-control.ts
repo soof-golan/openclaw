@@ -61,6 +61,9 @@ export async function checkInboundAccessControl(params: {
   });
   const dmPolicy = account.dmPolicy ?? "pairing";
   const configuredAllowFrom = account.allowFrom ?? [];
+  // readFrom takes precedence over allowFrom for inbound DM filtering.
+  // This allows separate read vs write permissions.
+  const configuredReadFrom = account.readFrom ?? configuredAllowFrom;
   const storeAllowFrom = await readStoreAllowFromForDmPolicy({
     provider: "whatsapp",
     accountId: account.accountId,
@@ -68,10 +71,13 @@ export async function checkInboundAccessControl(params: {
   });
   // Without user config, default to self-only DM access so the owner can talk to themselves.
   const defaultAllowFrom =
-    configuredAllowFrom.length === 0 && params.selfE164 ? [params.selfE164] : [];
-  const dmAllowFrom = configuredAllowFrom.length > 0 ? configuredAllowFrom : defaultAllowFrom;
+    configuredReadFrom.length === 0 && params.selfE164 ? [params.selfE164] : [];
+  const dmAllowFrom = configuredReadFrom.length > 0 ? configuredReadFrom : defaultAllowFrom;
+  // groupReadFrom takes precedence over groupAllowFrom for inbound group filtering.
   const groupAllowFrom =
-    account.groupAllowFrom ?? (configuredAllowFrom.length > 0 ? configuredAllowFrom : undefined);
+    account.groupReadFrom ??
+    account.groupAllowFrom ??
+    (configuredReadFrom.length > 0 ? configuredReadFrom : undefined);
   const isSamePhone = params.from === params.selfE164;
   const isSelfChat = account.selfChatMode ?? isSelfChatMode(params.selfE164, configuredAllowFrom);
   const pairingGraceMs =
