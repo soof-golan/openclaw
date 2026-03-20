@@ -45,12 +45,36 @@ type WhatsAppSharedConfig = {
   dmPolicy?: DmPolicy;
   /** Same-phone setup (bot uses your personal WhatsApp number). */
   selfChatMode?: boolean;
-  /** Optional allowlist for WhatsApp direct chats (E.164). */
+  /** Optional allowlist for WhatsApp direct chats (E.164). Controls both read and write when readFrom/writeTo are not set. */
   allowFrom?: string[];
+  /**
+   * Optional read-only allowlist for WhatsApp DMs (E.164).
+   * When set, only messages from these senders are visible to the agent.
+   * Falls back to allowFrom if not set.
+   */
+  readFrom?: string[];
+  /**
+   * Optional write-only allowlist for WhatsApp DMs (E.164).
+   * When set, the agent can only send messages to these targets.
+   * Falls back to allowFrom if not set.
+   */
+  writeTo?: string[];
   /** Default delivery target for CLI `--deliver` when no explicit `--reply-to` is provided (E.164 or group JID). */
   defaultTo?: string;
-  /** Optional allowlist for WhatsApp group senders (E.164). */
+  /** Optional allowlist for WhatsApp group senders (E.164). Controls both read and write when groupReadFrom/groupWriteTo are not set. */
   groupAllowFrom?: string[];
+  /**
+   * Optional read-only allowlist for WhatsApp group senders (E.164).
+   * When set, only group messages from these senders are visible to the agent.
+   * Falls back to groupAllowFrom if not set.
+   */
+  groupReadFrom?: string[];
+  /**
+   * Optional write-only allowlist for WhatsApp group targets (group JIDs or E.164).
+   * When set, the agent can only send to these group targets.
+   * Falls back to groupAllowFrom if not set.
+   */
+  groupWriteTo?: string[];
   /**
    * Controls how group messages are handled:
    * - "open": groups bypass allowFrom, only mention-gating applies
